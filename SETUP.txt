@@ -1,0 +1,74 @@
+====================================================
+  INTRUSION.SYS  —  SETUP & RUN INSTRUCTIONS
+====================================================
+
+FOLDER STRUCTURE (everything in E:\tmp\):
+--------------------------------------------
+  E:\tmp\
+      server.py           ← Main script (updated for Ntfy!)
+      index.html          ← Dashboard UI
+      IntrusionAlert.apk  ← Android Alert App
+      run_vision.py       ← Your script
+      audio.py            ← Your script
+      geo.py              ← Your script
+      master.py           ← Your script
+      models\             ← Your models
+      output\             ← Generated output
+
+
+====================================================
+ONE-TIME SETUP (do this once)
+====================================================
+
+STEP 1 — Install Python requests module:
+    py -3.11 -m pip install requests
+    (Flask is also required: pip install flask requests)
+
+STEP 2 — Install App on Phone:
+    a. Make sure both server.py and cloudflare are running
+    b. Open your Cloudflare URL on your phone's browser
+    c. Tap "DOWNLOAD ALERT APP"
+    d. Tap "Download APK File"
+    e. Install the APK (Allow unknown sources if asked)
+
+STEP 3 — Connect App to Alerts:
+    a. Open the newly installed Ntfy App.
+    b. Tap the (+) button in bottom right corner.
+    c. Select "Subscribe to topic"
+    d. Type exactly:  msdas_intrusion
+    e. Tap "Subscribe".
+    f. Done! Your phone will now ring loudly even on silent mode when an alert comes in.
+
+
+====================================================
+RUN (every time)
+====================================================
+
+Open 2 terminals in E:\tmp\:
+
+Terminal 1 — Flask server:
+    cd E:\tmp
+    py -3.11 server.py
+
+Terminal 2 — Cloudflare tunnel (Optional, only if using phone on external mobile data):
+    cd E:\tmp
+    .\cloudflared.exe tunnel --url http://localhost:5000
+
+Laptop test: http://localhost:5000
+Mobile download: https://xxx.trycloudflare.com/download-app
+
+
+====================================================
+HOW IT WORKS
+====================================================
+
+1. Upload video (+ optional geo CSV) on website.
+2. Click EXECUTE.
+3. Live logs stream to the screen.
+4. When HIGH RISK is detected (e.g., Weapon, Acoustic, Geo anomaly):
+   → Push notification sent instantly via Ntfy to Android app!
+   → App bypasses silent mode / Do Not Disturb
+   → High priority vibrating alarm sounds loudly
+   → Screen wakes up directly to the Intrusion Alert message!
+
+====================================================

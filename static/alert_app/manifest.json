@@ -1,0 +1,32 @@
+{
+  "name": "MSDAS Intrusion Alert",
+  "short_name": "IntrusionAlert",
+  "description": "MSDAS Real-Time SOS Alert System",
+  "start_url": "/alert-app/",
+  "display": "standalone",
+  "background_color": "#0a0a14",
+  "theme_color": "#dc2626",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/alert-app/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/alert-app/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["security", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Live Alerts",
+      "url": "/alert-app/",
+      "description": "View live intrusion alerts"
+    }
+  ]
+}

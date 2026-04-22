@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#FF5500" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="INTRUSION" />
+  <title>INTRUSION.SYS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #07080A;
+      --sf: #0E1012;
+      --b1: #1A1C1F;
+      --b2: #252729;
+      --tx: #D8D4CB;
+      --mu: #52545A;
+      --ac: #FF5500;
+      --ok: #00E57A;
+      --wn: #FFB800;
+      --bb: 'Bebas Neue', Impact, sans-serif;
+      --mo: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--tx);
+      font-family: var(--mo);
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased
+    }
+
+    body {
+      display: grid;
+      grid-template-rows: 58px 1fr;
+      height: 100vh;
+      overflow: hidden
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--b2)
+    }
+
+    ::selection {
+      background: var(--ac);
+      color: var(--bg)
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--b1);
+      background: var(--sf);
+      gap: 12px;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .logo {
+      font-family: var(--bb);
+      font-size: 26px;
+      letter-spacing: .1em;
+      color: var(--tx)
+    }
+
+    .ver {
+      font-size: 12px;
+      color: var(--mu);
+      padding: 3px 10px;
+      border: 1px solid var(--b2);
+      letter-spacing: .1em
+    }
+
+    .hright {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    /* download button */
+    .dl-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border: 1px solid var(--ac);
+      background: rgba(255, 85, 0, .08);
+      color: var(--ac);
+      font-family: var(--mo);
+      font-size: 12px;
+      letter-spacing: .12em;
+      cursor: pointer;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all .15s;
+    }
+
+    .dl-btn:hover {
+      background: var(--ac);
+      color: var(--bg)
+    }
+
+    .dl-btn svg {
+      flex-shrink: 0
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mu);
+      flex-shrink: 0;
+      transition: background .3s
+    }
+
+    .dot.run {
+      background: var(--ac);
+      box-shadow: 0 0 8px var(--ac);
+      animation: blink 1s infinite
+    }
+
+    .dot.done {
+      background: var(--ok);
+      animation: none
+    }
+
+    .stxt {
+      font-size: 12px;
+      color: var(--mu);
+      letter-spacing: .15em;
+      text-transform: uppercase
+    }
+
+    /* BODY */
+    .body {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      height: 100%;
+      overflow: hidden
+    }
+
+    /* LEFT */
+    .left {
+      border-right: 1px solid var(--b1);
+      padding: 30px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      overflow-y: auto;
+      background: var(--sf);
+    }
+
+    .slbl {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px
+    }
+
+    .snum {
+      font-family: var(--bb);
+      font-size: 18px;
+      color: var(--ac)
+    }
+
+    .snm {
+      font-size: 12px;
+      color: var(--mu);
+      letter-spacing: .2em;
+      text-transform: uppercase
+    }
+
+    .big {
+      font-family: var(--bb);
+      font-size: 48px;
+      line-height: .9;
+      letter-spacing: .02em;
+      color: var(--tx);
+      margin-bottom: 16px
+    }
+
+    /* DROP ZONE — white border */
+    .drop {
+      border: 1px solid rgba(216, 212, 203, .35);
+      padding: 18px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      background: rgba(255, 255, 255, .015);
+    }
+
+    .drop:hover,
+    .drop.dv {
+      border-color: var(--ac);
+      background: rgba(255, 85, 0, .04)
+    }
+
+    .drop.hf {
+      border-color: var(--ok);
+      background: rgba(0, 229, 122, .03)
+    }
+
+    .di {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 0
+    }
+
+    .dico {
+      opacity: .18
+    }
+
+    .drop.hf .dico {
+      opacity: .3
+    }
+
+    .dlbl {
+      font-size: 12px;
+      color: var(--mu);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      text-align: center
+    }
+
+    .dfn {
+      font-size: 13px;
+      color: var(--ok);
+      text-align: center;
+      word-break: break-all;
+      padding: 0 8px;
+      line-height: 1.5
+    }
+
+    .dsz {
+      font-size: 12px;
+      color: var(--mu)
+    }
+
+    /* GEO TOGGLE */
+    .geo-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px
+    }
+
+    .twrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none
+    }
+
+    .ttrack {
+      width: 38px;
+      height: 20px;
+      border: 1px solid var(--b2);
+      position: relative;
+      flex-shrink: 0;
+      border-radius: 10px;
+      transition: border-color .15s
+    }
+
+    .ttrack.on {
+      border-color: var(--ac)
+    }
+
+    .tthumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 10px;
+      height: 10px;
+      background: var(--mu);
+      border-radius: 50%;
+      transition: left .15s, background .15s
+    }
+
+    .ttrack.on .tthumb {
+      left: 22px;
+      background: var(--ac)
+    }
+
+    .tlbl {
+      font-size: 12px;
+      color: var(--mu);
+      letter-spacing: .15em;
+      text-transform: uppercase
+    }
+
+    .geo-sec {
+      transition: opacity .2s
+    }
+
+    .geo-sec.off {
+      opacity: .3;
+      pointer-events: none
+    }
+
+    /* EXECUTE BUTTON */
+    .xbtn {
+      width: 100%;
+      padding: 18px;
+      margin-top: auto;
+      font-family: var(--bb);
+      font-size: 28px;
+      letter-spacing: .15em;
+      cursor: pointer;
+      transition: all .15s;
+      border: 1px solid var(--ac);
+      background: var(--ac);
+      color: var(--bg);
+    }
+
+    .xbtn:hover {
+      background: transparent;
+      color: var(--ac)
+    }
+
+    .xbtn:disabled {
+      background: transparent;
+      border-color: var(--b2);
+      color: var(--mu);
+      cursor: not-allowed
+    }
+
+    .xbtn.run {
+      background: transparent;
+      color: var(--ac)
+    }
+
+    /* RIGHT */
+    .right {
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      gap: 0
+    }
+
+    .rhdr {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--b1);
+      margin-bottom: 26px;
+      flex-shrink: 0;
+    }
+
+    .rtitle {
+      font-family: var(--bb);
+      font-size: 58px;
+      line-height: .9;
+      letter-spacing: .02em;
+      color: var(--tx)
+    }
+
+    .tbadge {
+      padding: 8px 18px;
+      border: 1px solid var(--b2);
+      font-family: var(--bb);
+      font-size: 20px;
+      letter-spacing: .1em;
+      color: var(--mu);
+    }
+
+    .tbadge.alarm {
+      border-color: var(--ac);
+      color: var(--ac);
+      background: rgba(255, 85, 0, .07);
+      animation: flash 1s infinite;
+    }
+
+    .tbadge.clear {
+      border-color: var(--ok);
+      color: var(--ok)
+    }
+
+    /* IDLE */
+    .idle {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px
+    }
+
+    .itxt {
+      font-size: 13px;
+      color: var(--mu);
+      letter-spacing: .25em;
+      text-transform: uppercase
+    }
+
+    /* PROCESSING — log centered in full width */
+    .proc {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+      min-height: 0
+    }
+
+    .swrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0
+    }
+
+    .sbar {
+      flex: 1;
+      height: 2px;
+      background: var(--b2);
+      position: relative;
+      overflow: hidden
+    }
+
+    .sfill {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      width: 40%;
+      background: var(--ac);
+      animation: scan 1.4s ease-in-out infinite
+    }
+
+    .slb {
+      font-size: 13px;
+      color: var(--mu);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      flex-shrink: 0
+    }
+
+    .lbox {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      background: var(--bg);
+      border: 1px solid var(--b1);
+      min-height: 0;
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    .ll {
+      color: var(--mu);
+      padding: 2px 0;
+      border-left: 2px solid transparent;
+      padding-left: 4px
+    }
+
+    .ll.alm {
+      color: var(--ac);
+      border-left-color: var(--ac);
+      padding-left: 10px;
+      font-weight: 700
+    }
+
+    .ll.wn {
+      color: var(--wn)
+    }
+
+    .ll.dm {
+      color: var(--b2)
+    }
+
+    .ll.ok {
+      color: var(--ok)
+    }
+
+    .cur {
+      display: inline-block;
+      width: 9px;
+      height: 14px;
+      background: var(--ac);
+      animation: blink .7s infinite;
+      vertical-align: middle;
+      margin-left: 4px
+    }
+
+    /* RESULTS — full width, no side log */
+    .res {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden
+    }
+
+    .rmain {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      height: 100%
+    }
+
+    /* stats strip */
+    .sgrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--b1);
+      border: 1px solid var(--b1);
+    }
+
+    .scell {
+      background: var(--bg);
+      padding: 16px 20px
+    }
+
+    .sk {
+      font-size: 12px;
+      color: var(--mu);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      margin-bottom: 6px
+    }
+
+    .sv {
+      font-family: var(--bb);
+      font-size: 34px;
+      letter-spacing: .05em;
+      color: var(--tx)
+    }
+
+    /* detection grid */
+    .dgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px
+    }
+
+    .dblk {
+      border-top: 1px solid var(--b1);
+      padding-top: 18px
+    }
+
+    .dblk-lbl {
+      font-size: 12px;
+      color: var(--mu);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dblk-lbl::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mu)
+    }
+
+    .drow {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--b1)
+    }
+
+    .dn {
+      font-size: 14px;
+      color: var(--tx);
+      text-transform: capitalize
+    }
+
+    .dok {
+      font-size: 11px;
+      color: var(--ok);
+      letter-spacing: .15em;
+      padding: 3px 10px;
+      border: 1px solid rgba(0, 229, 122, .3);
+      background: rgba(0, 229, 122, .05);
+    }
+
+    .dnone {
+      font-size: 13px;
+      color: var(--mu);
+      padding: 9px 0;
+      border-bottom: 1px solid var(--b1)
+    }
+
+    /* alarm banner */
+    .abanner {
+      padding: 18px 26px;
+      border: 1px solid var(--ac);
+      background: rgba(255, 85, 0, .07);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .adot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ac);
+      animation: blink .7s infinite;
+      flex-shrink: 0
+    }
+
+    .atxt {
+      font-family: var(--bb);
+      font-size: 22px;
+      letter-spacing: .12em;
+      color: var(--ac)
+    }
+
+    /* reset */
+    .rbtn {
+      padding: 14px 0;
+      background: transparent;
+      border: 1px solid var(--b2);
+      color: var(--mu);
+      font-family: var(--bb);
+      font-size: 22px;
+      letter-spacing: .1em;
+      cursor: pointer;
+      transition: all .15s;
+      width: 100%;
+    }
+
+    .rbtn:hover {
+      border-color: var(--tx);
+      color: var(--tx)
+    }
+
+    /* toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--sf);
+      border: 1px solid var(--b2);
+      padding: 12px 24px;
+      font-size: 13px;
+      color: var(--tx);
+      letter-spacing: .05em;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .3s;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .1
+      }
+    }
+
+    @keyframes scan {
+      0% {
+        left: -40%
+      }
+
+      100% {
+        left: 140%
+      }
+    }
+
+    @keyframes flash {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .25
+      }
+    }
+
+    /* MOBILE */
+    @media(max-width:768px) {
+      body {
+        overflow: auto;
+        height: auto
+      }
+
+      .body {
+        grid-template-columns: 1fr;
+        height: auto
+      }
+
+      .left {
+        border-right: none;
+        border-bottom: 1px solid var(--b1);
+        overflow: visible;
+        background: var(--sf)
+      }
+
+      .right {
+        height: auto;
+        overflow: visible;
+        padding: 22px 18px
+      }
+
+      .dgrid {
+        grid-template-columns: 1fr
+      }
+
+      .proc {
+        min-height: 300px
+      }
+
+      .big {
+        font-size: 38px
+      }
+
+      .rtitle {
+        font-size: 44px
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="toast" id="toast"></div>
+
+  <header>
+    <div class="logo-wrap">
+      <span class="logo">INTRUSION.SYS</span>
+      <span class="ver">v1.0</span>
+    </div>
+    <div class="hright">
+
+      <a class="dl-btn" href="/download-app" id="dl-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        DOWNLOAD ALERT APP
+      </a>
+
+      <div class="status-row">
+        <div class="dot" id="dot"></div>
+        <span class="stxt" id="stxt">STANDBY</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="body">
+
+    <!-- LEFT PANEL -->
+    <div class="left">
+
+      <!-- Video input -->
+      <div>
+        <div class="slbl"><span class="snum">01</span><span class="snm">Video Input</span></div>
+        <div class="big">VIDEO<br>STREAM</div>
+        <div class="drop" id="vdrop" onclick="document.getElementById('vi').click()" ondragover="dov(event,'vdrop')"
+          ondragleave="dol('vdrop')" ondrop="dof(event,'video')">
+          <input type="file" id="vi" accept=".mp4,.avi,.mov,.mkv" style="display:none" onchange="fc(this,'video')" />
+          <div class="di" id="vinn">
+            <svg class="dico" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--tx)"
+              stroke-width="1.2">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="m22 7-8 5-8-5" />
+            </svg>
+            <span class="dlbl">Drop or click to select</span>
+            <span class="dlbl" style="opacity:.4;margin-top:2px">.mp4 .avi .mov .mkv</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Geo input -->
+      <div>
+        <div class="geo-hdr">
+          <div class="slbl" style="margin-bottom:0"><span class="snum">02</span><span class="snm">Geo Signal</span>
+          </div>
+          <div class="twrap" onclick="tgeo()">
+            <div class="ttrack" id="ttrack">
+              <div class="tthumb"></div>
+            </div>
+            <span class="tlbl">OPTIONAL</span>
+          </div>
+        </div>
+        <div class="geo-sec off" id="gsec">
+          <div class="drop" id="gdrop" onclick="document.getElementById('gi').click()" ondragover="dov(event,'gdrop')"
+            ondragleave="dol('gdrop')" ondrop="dof(event,'geo')">
+            <input type="file" id="gi" accept=".csv" style="display:none" onchange="fc(this,'geo')" />
+            <div class="di" id="ginn">
+              <svg class="dico" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--tx)"
+                stroke-width="1.2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              <span class="dlbl">Geophone CSV</span>
+              <span class="dlbl" style="opacity:.4;margin-top:2px">.csv</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="xbtn" id="xbtn" onclick="runAnalysis()" disabled>EXECUTE</button>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right">
+      <div class="rhdr">
+        <div class="rtitle">THREAT<br>ANALYSIS</div>
+        <div class="tbadge" id="tbadge" style="display:none"></div>
+      </div>
+
+      <!-- IDLE STATE -->
+      <div class="idle" id="idle">
+        <svg width="110" height="110" viewBox="0 0 100 100" opacity=".1">
+          <circle cx="50" cy="50" r="34" fill="none" stroke="var(--tx)" stroke-width=".8" />
+          <circle cx="50" cy="50" r="20" fill="none" stroke="var(--tx)" stroke-width=".5" />
+          <line x1="50" y1="0" x2="50" y2="29" stroke="var(--tx)" stroke-width=".8" />
+          <line x1="50" y1="71" x2="50" y2="100" stroke="var(--tx)" stroke-width=".8" />
+          <line x1="0" y1="50" x2="29" y2="50" stroke="var(--tx)" stroke-width=".8" />
+          <line x1="71" y1="50" x2="100" y2="50" stroke="var(--tx)" stroke-width=".8" />
+          <circle cx="50" cy="50" r="2.5" fill="var(--tx)" />
+        </svg>
+        <span class="itxt">Awaiting input</span>
+      </div>
+
+      <!-- PROCESSING STATE — log centered full width -->
+      <div class="proc" id="proc">
+        <div class="swrap">
+          <div class="sbar">
+            <div class="sfill"></div>
+          </div>
+          <span class="slb">ANALYZING...</span>
+        </div>
+        <div class="lbox" id="lbox"></div>
+      </div>
+
+      <!-- RESULTS STATE — full width, no side log -->
+      <div class="res" id="res">
+        <div class="rmain" id="rmain"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── State ─────────────────────────────────────────────────────────────────────
+    let VF = null, GF = null, GEO = false, LOGS = []
+
+    // ── File drop ─────────────────────────────────────────────────────────────────
+    function dov(e, id) { e.preventDefault(); document.getElementById(id).classList.add('dv') }
+    function dol(id) { document.getElementById(id).classList.remove('dv') }
+    function dof(e, t) {
+      e.preventDefault()
+      document.getElementById(t === 'video' ? 'vdrop' : 'gdrop').classList.remove('dv')
+      const f = e.dataTransfer.files[0]; if (f) sf(t, f)
+    }
+    function fc(el, t) { if (el.files[0]) sf(t, el.files[0]) }
+
+    function sf(t, f) {
+      if (t === 'video') VF = f; else GF = f
+      const d = document.getElementById(t === 'video' ? 'vdrop' : 'gdrop')
+      const i = document.getElementById(t === 'video' ? 'vinn' : 'ginn')
+      d.classList.add('hf')
+      i.innerHTML = `
+    <svg class="dico" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span class="dfn">${f.name}</span>
+    <span class="dsz">${(f.size / 1024 / 1024).toFixed(1)} MB</span>
+  `
+      document.getElementById('xbtn').disabled = !VF
+    }
+
+    // ── Geo toggle ────────────────────────────────────────────────────────────────
+    function tgeo() {
+      GEO = !GEO
+      document.getElementById('ttrack').classList.toggle('on', GEO)
+      document.getElementById('gsec').classList.toggle('off', !GEO)
+    }
+
+    // ── Status ────────────────────────────────────────────────────────────────────
+    function setS(s) {
+      const d = document.getElementById('dot'), t = document.getElementById('stxt')
+      d.className = 'dot ' + ({ processing: 'run', done: 'done' }[s] || '')
+      t.textContent = {
+        idle: 'STANDBY', processing: 'ANALYZING',
+        done: 'COMPLETE', error: 'ERROR'
+      }[s] || s.toUpperCase()
+    }
+
+    function showState(n) {
+      ;['idle', 'proc', 'res'].forEach(id => document.getElementById(id).style.display = 'none')
+      const el = document.getElementById(n)
+      if (n === 'proc') el.style.cssText = 'display:flex;flex-direction:column;gap:20px;flex:1;min-height:0'
+      else if (n === 'res') el.style.cssText = 'display:flex;flex:1;min-height:0;overflow:hidden'
+      else el.style.display = 'flex'
+    }
+
+    // ── Log ───────────────────────────────────────────────────────────────────────
+    function addLog(text, bid) {
+      const box = document.getElementById(bid)
+      if (!box) return
+      const cur = box.querySelector('.cur'); if (cur) cur.remove()
+      const l = document.createElement('div'); l.className = 'll'
+      const low = text.toLowerCase()
+      if (low.includes('alarm') || low.includes('high risk')) l.className += ' alm'
+      else if (low.includes('weapon') || low.includes('triggered') || low.includes('detected ***')) l.className += ' wn'
+      else if (text.startsWith('═') || text.startsWith('─')) l.className += ' dm'
+      else if (low.includes('done') || low.includes('ok') || low.includes('complete')) l.className += ' ok'
+      l.textContent = text
+      box.appendChild(l)
+      const cur2 = document.createElement('span'); cur2.className = 'cur'; box.appendChild(cur2)
+      box.scrollTop = box.scrollHeight
+    }
+
+    // ── Run analysis ──────────────────────────────────────────────────────────────
+    async function runAnalysis() {
+      if (!VF) return
+      const btn = document.getElementById('xbtn')
+      btn.disabled = true; btn.classList.add('run'); btn.textContent = 'PROCESSING...'
+      setS('processing'); showState('proc')
+      document.getElementById('tbadge').style.display = 'none'
+      document.getElementById('lbox').innerHTML = ''
+      LOGS = []
+
+      const form = new FormData()
+      form.append('video', VF)
+      if (GEO && GF) form.append('geo', GF)
+
+      try {
+        const res = await fetch('/analyze', { method: 'POST', body: form })
+        if (!res.ok) {
+          const errorText = await res.text()
+          throw new Error(errorText || `Server error ${res.status}`)
+        }
+        const reader = res.body.getReader(), dec = new TextDecoder()
+        let buf = ''
+
+        while (true) {
+          const { done, value } = await reader.read(); if (done) break
+          buf += dec.decode(value, { stream: true })
+          const parts = buf.split('\n\n'); buf = parts.pop()
+          for (const part of parts) {
+            if (!part.startsWith('data: ')) continue
+            try {
+              const o = JSON.parse(part.slice(6))
+              if (o.type === 'log') { LOGS.push(o.msg); addLog(o.msg, 'lbox') }
+              if (o.type === 'result') renderResults(o.data)
+              if (o.type === 'done') document.querySelectorAll('.cur').forEach(c => c.remove())
+            } catch { }
+          }
+        }
+      } catch (e) {
+        addLog('Connection error: ' + e.message, 'lbox'); setS('error')
+      }
+
+      btn.disabled = false; btn.classList.remove('run'); btn.textContent = 'EXECUTE'
+    }
+
+    // ── Render results ────────────────────────────────────────────────────────────
+    function renderResults(r) {
+      const visionDetected = Array.isArray(r.vision_detected) ? r.vision_detected : []
+      const audioEvents = Array.isArray(r.audio_events) ? r.audio_events : []
+      const geoEvents = Array.isArray(r.geo_events) ? r.geo_events : []
+
+      setS('done')
+      const badge = document.getElementById('tbadge')
+      badge.style.display = 'block'
+      badge.className = 'tbadge ' + (r.alarm ? 'alarm' : 'clear')
+      badge.textContent = r.alarm ? '⚠ HIGH RISK' : '✓ CLEAR'
+
+      const sources = geoEvents.length > 0 ? 3 : 2
+
+      document.getElementById('rmain').innerHTML = `
+    <div class="sgrid">
+      ${[['FRAMES', r.frames || 0], ['TIME', (r.time || 0) + 's'], ['SOURCES', sources]].map(([k, v]) => `
+        <div class="scell">
+          <div class="sk">${k}</div>
+          <div class="sv">${v}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="dgrid">
+      ${detBlock('VISION OBJECTS', visionDetected)}
+      ${detBlock('WEAPONS', r.weapon_found ? ['Weapon Confirmed'] : [])}
+      ${detBlock('AUDIO EVENTS', audioEvents)}
+      ${detBlock('GEO SIGNAL', geoEvents)}
+    </div>
+
+    ${r.alarm ? `
+      <div class="abanner">
+        <div class="adot"></div>
+        <span class="atxt">HIGH RISK ALARM — MULTI-MODAL THREAT CONFIRMED</span>
+      </div>
+    ` : ''}
+
+    <button class="rbtn" onclick="resetAll()">RESET</button>
+  `
+
+      showState('res')
+      if (r.alarm) playAlarm()
+    }
+
+    function detBlock(title, items) {
+      items = Array.isArray(items) ? items : []
+      return `
+    <div class="dblk">
+      <div class="dblk-lbl">${title}</div>
+      ${items.length === 0
+          ? '<div class="dnone">—</div>'
+          : items.map(i => `
+            <div class="drow">
+              <span class="dn">${i}</span>
+              <span class="dok">CONFIRMED</span>
+            </div>`).join('')
+        }
+    </div>
+  `
+    }
+
+    // ── Alarm sound ───────────────────────────────────────────────────────────────
+    function playAlarm() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)()
+        const beep = (freq, start, dur) => {
+          const o = ctx.createOscillator(), g = ctx.createGain()
+          o.connect(g); g.connect(ctx.destination)
+          o.frequency.value = freq; o.type = 'square'
+          g.gain.setValueAtTime(0.28, ctx.currentTime + start)
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur)
+          o.start(ctx.currentTime + start)
+          o.stop(ctx.currentTime + start + dur)
+        }
+        const s = 0.15, l = 0.4, gap = 0.1
+        let t = 0
+          ;[s, s, s].forEach(d => { beep(880, t, d); t += d + gap })
+        t += 0.2
+          ;[l, l, l].forEach(d => { beep(660, t, d); t += d + gap })
+        t += 0.2
+          ;[s, s, s].forEach(d => { beep(880, t, d); t += d + gap })
+      } catch { }
+    }
+
+    // ── Reset ─────────────────────────────────────────────────────────────────────
+    function resetAll() {
+      VF = null; GF = null; GEO = false
+      document.getElementById('ttrack').classList.remove('on')
+      document.getElementById('gsec').classList.add('off')
+        ;['video', 'geo'].forEach(t => {
+          document.getElementById(t === 'video' ? 'vdrop' : 'gdrop').classList.remove('hf')
+          document.getElementById(t === 'video' ? 'vinn' : 'ginn').innerHTML =
+            t === 'video'
+              ? `<svg class="dico" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--tx)" stroke-width="1.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m22 7-8 5-8-5"/></svg><span class="dlbl">Drop or click to select</span><span class="dlbl" style="opacity:.4;margin-top:2px">.mp4  .avi  .mov  .mkv</span>`
+              : `<svg class="dico" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--tx)" stroke-width="1.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg><span class="dlbl">Geophone CSV</span><span class="dlbl" style="opacity:.4;margin-top:2px">.csv</span>`
+        })
+      document.getElementById('xbtn').disabled = true
+      document.getElementById('tbadge').style.display = 'none'
+      LOGS = []; setS('idle'); showState('idle')
+    }
+
+    function toast(m, d = 3000) {
+      const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show')
+      setTimeout(() => t.classList.remove('show'), d)
+    }
+  </script>
+</body>
+
+</html>

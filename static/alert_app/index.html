@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#dc2626">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IntrusionAlert">
+<link rel="manifest" href="/alert-app/manifest.json">
+<link rel="apple-touch-icon" href="/alert-app/icons/icon-192.png">
+<title>MSDAS — Intrusion Alert</title>
+<style>
+  :root {
+    --red:    #dc2626;
+    --orange: #ea580c;
+    --yellow: #ca8a04;
+    --green:  #16a34a;
+    --bg:     #0a0a14;
+    --card:   #111827;
+    --border: #1f2937;
+    --text:   #f9fafb;
+    --muted:  #6b7280;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SOS OVERLAY ── */
+  #sos-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: sos-flash 0.6s infinite alternate;
+  }
+  #sos-overlay.active { display: flex; }
+  @keyframes sos-flash {
+    from { background: #0a0a14; }
+    to   { background: #7f1d1d; }
+  }
+  .sos-text {
+    font-size: clamp(48px, 15vw, 120px);
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 40px var(--red), 0 0 80px var(--red);
+    animation: sos-pulse 0.6s infinite alternate;
+  }
+  @keyframes sos-pulse {
+    from { transform: scale(1);    opacity: 1; }
+    to   { transform: scale(1.08); opacity: 0.8; }
+  }
+  .sos-detail {
+    margin-top: 20px;
+    font-size: 16px;
+    color: #fca5a5;
+    text-align: center;
+    padding: 0 20px;
+    max-width: 320px;
+  }
+  .sos-dismiss {
+    margin-top: 40px;
+    padding: 14px 40px;
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 50px;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-size: 22px; }
+  .header-title { flex: 1; }
+  .header-title h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.05em; }
+  .header-title p  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  #conn-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #14532d;
+    color: #86efac;
+    letter-spacing: 0.05em;
+  }
+  #conn-badge.offline { background: #450a0a; color: #fca5a5; }
+  #conn-badge.connecting { background: #1c1917; color: #fbbf24; }
+
+  /* ── MAIN ── */
+  main { padding: 16px; max-width: 480px; margin: 0 auto; }
+
+  /* ── STATUS CARD ── */
+  .status-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .status-card h2 { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 14px; }
+
+  .threat-level {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+  }
+  .threat-ring {
+    width: 64px; height: 64px; border-radius: 50%;
+    border: 4px solid var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .threat-ring.low    { border-color: var(--green);  box-shadow: 0 0 16px #16a34a44; }
+  .threat-ring.medium { border-color: var(--yellow); box-shadow: 0 0 16px #ca8a0444; }
+  .threat-ring.high   { border-color: var(--orange); box-shadow: 0 0 20px #ea580c66; }
+  .threat-ring.sos    { border-color: var(--red);    box-shadow: 0 0 30px #dc262688; animation: ring-pulse 0.6s infinite alternate; }
+  @keyframes ring-pulse { to { box-shadow: 0 0 50px #dc2626bb; } }
+
+  .threat-info h3 { font-size: 20px; font-weight: 700; }
+  .threat-info p  { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .modal-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .modal-badge {
+    padding: 4px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+    background: #1f2937; color: var(--muted);
+    transition: all 0.3s;
+  }
+  .modal-badge.active { background: #14532d; color: #86efac; }
+  .modal-badge.alert  { background: #7f1d1d; color: #fca5a5; animation: badge-blink 1s infinite; }
+  @keyframes badge-blink { 50% { opacity: 0.5; } }
+
+  /* ── ALERT FEED ── */
+  .feed-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .feed-header h2 { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; }
+  .clear-btn {
+    font-size: 11px; color: var(--muted); background: none; border: none;
+    cursor: pointer; padding: 4px 8px; border-radius: 6px;
+  }
+  .clear-btn:hover { background: var(--border); color: var(--text); }
+
+  #alert-feed { display: flex; flex-direction: column; gap: 10px; }
+  .alert-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--green);
+    border-radius: 12px;
+    padding: 14px 16px;
+    animation: slide-in 0.3s ease;
+  }
+  @keyframes slide-in { from { opacity: 0; transform: translateY(-10px); } }
+  .alert-item.HIGH { border-left-color: var(--orange); }
+  .alert-item.RED,
+  .alert-item.SOS  { border-left-color: var(--red); background: #1a0505; }
+  .alert-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .alert-title { font-size: 14px; font-weight: 600; }
+  .alert-time  { font-size: 11px; color: var(--muted); white-space: nowrap; margin-left: 8px; }
+  .alert-body  { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .alert-tags  { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .alert-tag {
+    padding: 2px 8px; border-radius: 4px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.05em;
+    background: #1f2937; color: var(--muted);
+  }
+  .alert-tag.zone-red    { background: #7f1d1d; color: #fca5a5; }
+  .alert-tag.zone-yellow { background: #451a03; color: #fcd34d; }
+
+  .empty-feed {
+    text-align: center; padding: 40px 20px;
+    color: var(--muted); font-size: 14px;
+  }
+  .empty-feed .icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* ── PUSH SETUP ── */
+  .setup-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .setup-card h2 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .setup-card p  { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+  .btn-primary {
+    width: 100%; padding: 14px;
+    background: var(--red); border: none; border-radius: 10px;
+    color: white; font-size: 14px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.05em;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover   { opacity: 0.9; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary.enabled { background: var(--green); }
+
+  #push-status { font-size: 12px; margin-top: 10px; text-align: center; color: var(--muted); }
+
+  /* ── TEST BTN ── */
+  .btn-secondary {
+    width: 100%; padding: 12px;
+    background: transparent;
+    border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-size: 13px; font-weight: 600;
+    cursor: pointer; margin-top: 10px;
+    transition: background 0.2s;
+  }
+  .btn-secondary:hover { background: var(--border); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 24px 16px;
+    font-size: 11px; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- SOS FULL SCREEN OVERLAY -->
+<div id="sos-overlay">
+  <div class="sos-text">⚠ SOS ⚠</div>
+  <div class="sos-detail" id="sos-detail">INTRUSION DETECTED — RED ZONE BREACH</div>
+  <button class="sos-dismiss" onclick="dismissSOS()">ACKNOWLEDGE &amp; DISMISS</button>
+</div>
+
+<!-- HEADER -->
+<header>
+  <span class="logo">🛡</span>
+  <div class="header-title">
+    <h1>MSDAS ALERT</h1>
+    <p>Multi-Sensor Defense Alert System</p>
+  </div>
+  <div id="conn-badge" class="connecting">CONNECTING</div>
+</header>
+
+<main>
+
+  <!-- THREAT STATUS -->
+  <div class="status-card">
+    <h2>CURRENT THREAT LEVEL</h2>
+    <div class="threat-level">
+      <div class="threat-ring low" id="threat-ring">
+        <span id="threat-icon">🟢</span>
+      </div>
+      <div class="threat-info">
+        <h3 id="threat-label">CLEAR</h3>
+        <p id="threat-sub">No active threats detected</p>
+      </div>
+    </div>
+    <div class="modal-badges">
+      <span class="modal-badge" id="badge-vision">👁 VISION</span>
+      <span class="modal-badge" id="badge-audio">🎙 ACOUSTIC</span>
+      <span class="modal-badge" id="badge-seismic">📡 SEISMIC</span>
+    </div>
+  </div>
+
+  <!-- PUSH NOTIFICATIONS SETUP -->
+  <div class="setup-card" id="push-setup">
+    <h2>🔔 Enable SOS Alerts</h2>
+    <p>Allow push notifications to receive SOS alerts even when your screen is off or the app is closed.</p>
+    <button class="btn-primary" id="enable-push-btn" onclick="enablePush()">
+      ENABLE SOS NOTIFICATIONS
+    </button>
+    <button class="btn-secondary" onclick="testSOS()">🧪 Test SOS Alert Now</button>
+    <div id="push-status"></div>
+  </div>
+
+  <!-- ALERT FEED -->
+  <div>
+    <div class="feed-header">
+      <h2>LIVE ALERT FEED</h2>
+      <button class="clear-btn" onclick="clearFeed()">Clear</button>
+    </div>
+    <div id="alert-feed">
+      <div class="empty-feed">
+        <div class="icon">📡</div>
+        <div>Monitoring active — no alerts yet</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+<footer>MSDAS Command System &nbsp;|&nbsp; KLN College of Engineering</footer>
+
+<audio id="sos-audio" loop preload="auto">
+  <source src="/alert-app/sounds/sos.wav" type="audio/wav">
+</audio>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const SERVER_URL   = window.location.origin;   // auto-detect (works with cloudflare too)
+const POLL_INTERVAL = 4000;                    // ms between polls
+
+// VAPID public key — MUST MATCH server's VAPID_PUBLIC_KEY
+// ⚠ Replace this with the key from your vapid_keys.json ⚠
+const VAPID_PUBLIC_KEY = '__VAPID_PUBLIC_KEY__';
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let pushEnabled    = false;
+let pollTimer      = null;
+let lastAlertId    = null;
+let torchStream    = null;
+let torchTrack     = null;
+let sosActive      = false;
+let wakeLock       = null;
+
+// ── SERVICE WORKER REGISTRATION ──────────────────────────────────────────────
+async function registerSW() {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    const reg = await navigator.serviceWorker.register('/alert-app/sw.js', { scope: '/alert-app/' });
+    // Listen for push messages forwarded by SW
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data?.type === 'NOTIFICATION_CLICK') {
+        triggerSOS(e.data.payload);
+      }
+    });
+    return reg;
+  } catch (err) {
+    console.warn('SW reg failed:', err);
+    return null;
+  }
+}
+
+// ── URL-SAFE BASE64 → Uint8Array ──────────────────────────────────────────────
+function urlBase64ToUint8Array(b64) {
+  const pad = '='.repeat((4 - b64.length % 4) % 4);
+  const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
+}
+
+// ── ENABLE PUSH ───────────────────────────────────────────────────────────────
+async function enablePush() {
+  const btn = document.getElementById('enable-push-btn');
+  const status = document.getElementById('push-status');
+  btn.disabled = true;
+  status.textContent = 'Requesting permission…';
+
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') {
+    status.textContent = '❌ Permission denied. Enable notifications in browser settings.';
+    btn.disabled = false;
+    return;
+  }
+
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+    });
+
+    // Send subscription to server
+    const res = await fetch(`${SERVER_URL}/api/push-subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(sub)
+    });
+
+    if (res.ok) {
+      pushEnabled = true;
+      btn.textContent = '✅ SOS ALERTS ENABLED';
+      btn.classList.add('enabled');
+      btn.disabled = true;
+      status.textContent = '🔔 You will receive SOS alerts even when screen is off.';
+      document.getElementById('push-setup').style.borderColor = '#16a34a';
+    } else {
+      throw new Error('Server rejected subscription');
+    }
+  } catch (err) {
+    status.textContent = `❌ Error: ${err.message}`;
+    btn.disabled = false;
+  }
+}
+
+// ── TEST SOS ──────────────────────────────────────────────────────────────────
+async function testSOS() {
+  try {
+    await fetch(`${SERVER_URL}/api/test-alert`, { method: 'POST' });
+  } catch {}
+  // Also trigger locally
+  triggerSOS({ title: 'TEST ALERT', body: 'SOS test from your device', zone: 'RED', priority: 'SOS' });
+}
+
+// ── TRIGGER SOS (local screen effect) ─────────────────────────────────────────
+async function triggerSOS(data = {}) {
+  if (sosActive) return;
+  sosActive = true;
+
+  // 1. Full-screen flash overlay
+  const overlay = document.getElementById('sos-overlay');
+  const detail  = document.getElementById('sos-detail');
+  detail.textContent = data.body || 'INTRUSION DETECTED — IMMEDIATE RESPONSE REQUIRED';
+  overlay.classList.add('active');
+
+  // 2. SOS Morse vibration
+  if ('vibrate' in navigator) {
+    navigator.vibrate([
+      300,150, 300,150, 300,400,     // S ...
+      600,150, 600,150, 600,400,     // O ---
+      300,150, 300,150, 300,700,     // S ...
+      300,150, 300,150, 300,400,
+      600,150, 600,150, 600,400,
+      300,150, 300,150, 300
+    ]);
+  }
+
+  // 3. Loud SOS alarm sound
+  const audio = document.getElementById('sos-audio');
+  audio.volume = 1.0;
+  try { await audio.play(); } catch {}
+
+  // 4. Wake lock (keep screen on)
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch {}
+
+  // 5. Flashlight via camera torch (Android Chrome)
+  try {
+    torchStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', advanced: [{ torch: true }] }
+    });
+    torchTrack = torchStream.getVideoTracks()[0];
+    // Torch flash pattern
+    let on = true;
+    torchFlashTimer = setInterval(async () => {
+      try {
+        await torchTrack.applyConstraints({ advanced: [{ torch: on }] });
+        on = !on;
+      } catch {}
+    }, 300);
+  } catch {}
+}
+
+let torchFlashTimer = null;
+
+function dismissSOS() {
+  sosActive = false;
+
+  // Hide overlay
+  document.getElementById('sos-overlay').classList.remove('active');
+
+  // Stop sound
+  const audio = document.getElementById('sos-audio');
+  audio.pause();
+  audio.currentTime = 0;
+
+  // Stop vibration
+  if ('vibrate' in navigator) navigator.vibrate(0);
+
+  // Release wake lock
+  if (wakeLock) { wakeLock.release(); wakeLock = null; }
+
+  // Stop torch
+  clearInterval(torchFlashTimer);
+  if (torchTrack) {
+    torchTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+    torchStream.getTracks().forEach(t => t.stop());
+    torchTrack = null; torchStream = null;
+  }
+}
+
+// ── UPDATE UI ─────────────────────────────────────────────────────────────────
+function updateThreatLevel(level, sub, zone) {
+  const ring  = document.getElementById('threat-ring');
+  const icon  = document.getElementById('threat-icon');
+  const label = document.getElementById('threat-label');
+  const subEl = document.getElementById('threat-sub');
+
+  ring.className = `threat-ring ${level.toLowerCase()}`;
+  label.textContent = level;
+  subEl.textContent  = sub;
+
+  const icons = { CLEAR: '🟢', MEDIUM: '🟡', HIGH: '🟠', SOS: '🔴', RED: '🔴' };
+  icon.textContent = icons[level] || '🟡';
+
+  // Badge
+  if (zone) {
+    const bv = document.getElementById('badge-vision');
+    bv.className = `modal-badge ${zone === 'RED' ? 'alert' : 'active'}`;
+  }
+}
+
+function setConnStatus(status) {
+  const b = document.getElementById('conn-badge');
+  b.textContent = { connected: 'LIVE', disconnected: 'OFFLINE', connecting: 'CONNECTING' }[status] || status;
+  b.className = { connected: 'conn-badge', disconnected: 'offline', connecting: 'connecting' }[status] || '';
+  if (status === 'connected') b.style.background = '#14532d', b.style.color = '#86efac';
+  if (status === 'disconnected') b.style.background = '#450a0a', b.style.color = '#fca5a5';
+  if (status === 'connecting') b.style.background = '#1c1917', b.style.color = '#fbbf24';
+}
+
+// ── ALERT FEED ────────────────────────────────────────────────────────────────
+function addAlertToFeed(alert) {
+  const feed = document.getElementById('alert-feed');
+  // Remove empty placeholder
+  feed.querySelectorAll('.empty-feed').forEach(e => e.remove());
+
+  const div = document.createElement('div');
+  const lvl = alert.priority || alert.zone || 'LOW';
+  div.className = `alert-item ${lvl}`;
+  const time = new Date().toLocaleTimeString();
+  const zoneTag = alert.zone
+    ? `<span class="alert-tag zone-${alert.zone.toLowerCase()}">${alert.zone} ZONE</span>`
+    : '';
+  div.innerHTML = `
+    <div class="alert-top">
+      <span class="alert-title">${alert.title || alert.class || 'Intrusion Detected'}</span>
+      <span class="alert-time">${time}</span>
+    </div>
+    <div class="alert-body">${alert.body || alert.message || ''}</div>
+    <div class="alert-tags">
+      ${zoneTag}
+      <span class="alert-tag">${alert.modality || 'VISION'}</span>
+      ${alert.confidence ? `<span class="alert-tag">${Math.round(alert.confidence * 100)}% conf</span>` : ''}
+    </div>`;
+  feed.insertBefore(div, feed.firstChild);
+
+  // Keep max 20 items
+  while (feed.children.length > 20) feed.removeChild(feed.lastChild);
+}
+
+function clearFeed() {
+  document.getElementById('alert-feed').innerHTML = `
+    <div class="empty-feed">
+      <div class="icon">📡</div>
+      <div>Feed cleared — monitoring active</div>
+    </div>`;
+}
+
+// ── POLLING ───────────────────────────────────────────────────────────────────
+async function pollAlerts() {
+  try {
+    const res  = await fetch(`${SERVER_URL}/api/latest-alert`);
+    setConnStatus('connected');
+    const data = await res.json();
+
+    if (data && data.id && data.id !== lastAlertId) {
+      lastAlertId = data.id;
+      addAlertToFeed(data);
+
+      // Update threat ring
+      const level = data.priority === 'SOS' || data.zone === 'RED' ? 'SOS'
+                  : data.priority === 'HIGH' ? 'HIGH'
+                  : 'MEDIUM';
+      updateThreatLevel(level, data.body || 'Threat detected', data.zone);
+
+      // Trigger SOS screen effect if high priority
+      if ((data.priority === 'SOS' || data.zone === 'RED') && document.visibilityState === 'visible') {
+        triggerSOS(data);
+      }
+    }
+  } catch {
+    setConnStatus('disconnected');
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+(async () => {
+  await registerSW();
+  setConnStatus('connecting');
+  await pollAlerts();
+  setConnStatus('connected');
+
+  pollTimer = setInterval(pollAlerts, POLL_INTERVAL);
+
+  // Check if push already subscribed
+  if ('serviceWorker' in navigator && 'PushManager' in navigator) {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      const btn = document.getElementById('enable-push-btn');
+      btn.textContent = '✅ SOS ALERTS ENABLED';
+      btn.classList.add('enabled');
+      btn.disabled = true;
+      document.getElementById('push-status').textContent = '🔔 Push alerts are active.';
+      pushEnabled = true;
+    }
+  }
+})();
+</script>
+</body>
+</html>
